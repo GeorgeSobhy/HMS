@@ -73,10 +73,12 @@ public class RoomService : IRoomService
         return _mapper.Map<AdminRoomResponse>(entity);
     }
 
-    public async Task<AdminRoomResponse> CreateAsync(CreateBookingRequest request)
+    public async Task<AdminRoomResponse> CreateAsync(CreateRoomRequest request)
     {
         if (request is null)
             throw new ArgumentNullException(nameof(request));
+
+
 
         var entity = _mapper.Map<Room>(request);
 
@@ -124,14 +126,23 @@ public class RoomService : IRoomService
 
         return _mapper.Map<AdminRoomResponse>(entity);
     }
+    public async Task<List<AdminRoomResponse>> GetAllOnADay(Guid Id,DateOnly beginningDate)
+    {
+        return _unitOfWork.BookingRepository
+            .Queryable(r => r.Id == Id && DateOnly.FromDateTime(r.CreatedAt) == beginningDate)
+            .Select(_mapper.Map<AdminRoomResponse>)
+            .ToList();
+    }
+
 }
 
 public interface IRoomService
 {
+    Task<List<AdminRoomResponse>> GetAllOnADay(Guid Id,DateOnly beginningDate);
     Task<AdminRoomResponse?> GetByIdAsync(Guid id);
     Task<PaginatedResult<AdminRoomResponse?>> PaginatedListAsync(int pageNumber, int pageSize);
     Task<ICollection<AdminRoomResponse>> GetAll();
-    Task<AdminRoomResponse> CreateAsync(CreateBookingRequest request);
+    Task<AdminRoomResponse> CreateAsync(CreateRoomRequest request);
     Task<AdminRoomResponse> UpdateAsync(Guid id, UpdateRoomRequest request);
     Task<AdminRoomResponse> DeleteAsync(Guid id);
 }

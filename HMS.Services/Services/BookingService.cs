@@ -78,6 +78,9 @@ public class BookingService : IBookingService
         if (request is null)
             throw new ArgumentNullException(nameof(request));
 
+        if (!await CheckIfTheRoomAvailableOnDateTime(request.RoomId, request.StartDateTime, request.EndDateTime))
+            throw new InvalidOperationException("The room is not available for the selected date and time.");
+
         var entity = _mapper.Map<Room>(request);
 
 
@@ -97,6 +100,9 @@ public class BookingService : IBookingService
     {
         if (request is null)
             throw new ArgumentNullException(nameof(request));
+
+        if (!await CheckIfTheRoomAvailableOnDateTime(request.RoomId, request.StartDateTime, request.EndDateTime))
+            throw new InvalidOperationException("The room is not available for the selected date and time.");
 
         var entity = await _unitOfWork.BookingRepository.GetByIdAsync(id);
 
@@ -133,6 +139,30 @@ public class BookingService : IBookingService
         await _unitOfWork.SaveChangesAsync();
         return _mapper.Map<AdminBookingResponse>(entity);
     }
+    private async Task<bool> CheckIfTheRoomAvailableOnDateTime(Guid roomId, DateTime startDateTime, DateTime endDateTime)
+    {
+        if(endDateTime> startDateTime)
+            throw new InvalidOperationException("End date and time must be greater than start date and time.");
+
+        if(endDateTime-startDateTime > TimeSpan.FromHours(4))
+            throw new InvalidOperationException("Booking duration cannot exceed 4 hours.");
+        if(startDateTime < DateTime.Now)
+            throw new InvalidOperationException("Booking cannot be made for past date and time.");
+        if(startDateTime.Date != endDateTime.Date)
+            throw new InvalidOperationException("Booking must start and end on the same day.");
+        if(startDateTime.Hour < 8 || endDateTime.Hour > 20)
+            throw new InvalidOperationException("Booking must be within working hours (8 AM to 8 PM).");
+
+        var overlappingBookings = await _unitOfWork.BookingRepository
+            .Queryable(b => b.RoomId == roomId &&
+                            b.StartDateTime <= endDateTime && 
+                            b.EndDateTime > startDateTime &&
+                            b.Status != Settings.Enums.BookingStatus.Cancelled&&
+
+                       )
+            .ToListAsync();
+        return !overlappingBookings.Any();
+    }
 }
 
 public interface IBookingService
@@ -144,4 +174,5 @@ public interface IBookingService
     Task<AdminBookingResponse> UpdateAsync(Guid id, UpdateBookingRequest request);
     Task<AdminBookingResponse> DeleteAsync(Guid id);
     Task<AdminBookingResponse> CancelAsync(Guid id);
+
 }

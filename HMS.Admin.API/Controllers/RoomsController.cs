@@ -19,6 +19,11 @@ public class RoomsController : MyCustomControllerBase
     {
         return Ok(await _roomService.GetAll());
     }
+    [HttpGet("/{Id}/booking")]
+    public async Task<IActionResult> GetBookingOnADay(Guid Id,[FromQuery]DateOnly BeginningDate)
+    {
+        return Ok(await _roomService.GetAllOnADay(Id,BeginningDate));
+    }
 
     [HttpGet]
     public async Task<IActionResult> Get([FromQuery] int pageNumber, [FromQuery] int pageSize)
@@ -29,7 +34,7 @@ public class RoomsController : MyCustomControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateBookingRequest request)
+    public async Task<IActionResult> Create([FromBody] CreateRoomRequest request)
     {
         var response = await _roomService.CreateAsync(request);
         return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
