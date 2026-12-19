@@ -147,7 +147,7 @@ builder.Services.AddScoped<PermissionGenerator>();
 
 
 
-builder.Services.AddScoped<ICityService, CityService>();
+builder.Services.AddScoped<IRoomService, RoomService>();
 
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IAuthService, AuthService>();

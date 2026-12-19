@@ -7,9 +7,9 @@ namespace HMS.Admin.API.Controllers;
 
 public class CitiesController : MyCustomControllerBase
 {
-    private readonly ICityService _cityService;
+    private readonly IRoomService _cityService;
 
-    public CitiesController(ICityService cityService)
+    public CitiesController(IRoomService cityService)
     {
         _cityService = cityService;
     }
@@ -36,21 +36,21 @@ public class CitiesController : MyCustomControllerBase
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetById(int id)
+    public async Task<IActionResult> GetById(Guid id)
     {
         var response = await _cityService.GetByIdAsync(id);
         return response == null ? NotFound() : Ok(response);
     }
 
     [HttpPost("{id}")]
-    public async Task<IActionResult> Update(int id, [FromBody] UpdateRoomRequest request)
+    public async Task<IActionResult> Update(Guid id, [FromBody] UpdateRoomRequest request)
     {
         var response = await _cityService.UpdateAsync(id, request);
         return response == null ? NotFound() : Ok(response);
     }
 
     [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete(Guid id)
     {
         var response = await _cityService.DeleteAsync(id);
         return response == null ? NotFound() : Ok(response);

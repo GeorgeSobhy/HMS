@@ -145,7 +145,7 @@ public class GenericRepository<T> : IGenericRepository<T>
     }
 
     public async Task<T?> GetByIdAsync(
-        int id,
+        Guid id,
         params Expression<Func<T, object>>[] includeExpressions)
     {
         if (includeExpressions == null || includeExpressions.Length == 0)
@@ -162,10 +162,10 @@ public class GenericRepository<T> : IGenericRepository<T>
 
         return await query
             .AsNoTracking()
-            .FirstOrDefaultAsync(e => EF.Property<int>(e, "Id") == id);
+            .FirstOrDefaultAsync(e => EF.Property<Guid>(e, "Id") == id);
     }
 
-    public async Task DeleteByIdAsync(int id)
+    public async Task DeleteByIdAsync(Guid id)
     {
         var entity = await DbSet.FindAsync(id);
 
@@ -231,10 +231,10 @@ public interface IGenericRepository<T>
         params Expression<Func<T, object>>[] includeExpressions);
 
     Task<T?> GetByIdAsync(
-        int id,
+        Guid id,
         params Expression<Func<T, object>>[] includeExpressions);
 
-    Task DeleteByIdAsync(int id);
+    Task DeleteByIdAsync(Guid id);
 
     Task<IEnumerable<T>> ExecuteQueriesAsync(
         string sql,

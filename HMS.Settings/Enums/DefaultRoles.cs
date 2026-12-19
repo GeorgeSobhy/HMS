@@ -6,10 +6,9 @@ namespace HMS.Settings.Enums
 {
     public enum DefaultRoles
     {
-        Admin,
+        
         SuperAdmin,
-        RestaurantOwner,
-        RestaurantClerk,
+        Employee,
         Customer
     }
 }

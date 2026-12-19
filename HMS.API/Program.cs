@@ -147,7 +147,7 @@ builder.Services.AddScoped<SeedingDefaultUsers>();
 builder.Services.AddScoped<PermissionGenerator>();
 
 
-builder.Services.AddScoped<ICityService, CityService>();
+builder.Services.AddScoped<IRoomService, RoomService>();
 
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -190,7 +190,7 @@ builder.Services.AddMemoryCache();
 // CONTROLLERS
 // =======================
 builder.Services.AddControllers();
-builder.Services.AddValidatorsFromAssemblyContaining<CreateCityRequestValidator>();
+builder.Services.AddValidatorsFromAssemblyContaining<CreateRoomRequestValidator>();
 builder.Services.AddFluentValidationAutoValidation();
 
 builder.Services.AddCors(options =>

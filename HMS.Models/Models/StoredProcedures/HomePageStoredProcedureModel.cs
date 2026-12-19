@@ -8,6 +8,5 @@ namespace HMS.Models.Models.StoredProcedures
 {
     public class HomePageStoredProcedureModel
     {
-        public ICollection<City> City { get; set; } = new List<City>();
     }
 }

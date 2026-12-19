@@ -9,19 +9,16 @@ using HMS.Models.Requests.CreateRequests;
 namespace HMS.Services.Validators
 {
 
-    public class CreateCityRequestValidator : AbstractValidator<CreateBookingRequest>
+    public class CreateBookingRequestValidator : AbstractValidator<CreateBookingRequest>
     {
 
 
-        public CreateCityRequestValidator()
+        public CreateBookingRequestValidator()
         {
-            RuleFor(x => x.Name)
+            RuleFor(x => x.Title)
                 .NotEmpty()
                 .MaximumLength(100);
 
-            RuleFor(x => x.Description)
-                .NotEmpty()
-                .MaximumLength(500);
 
             //RuleFor(x => x.Image)
             //    .Cascade(CascadeMode.Stop)
@@ -35,14 +32,14 @@ namespace HMS.Services.Validators
 
         }
 
-        private static bool BeValidImage(IFormFile file)
-        {
-            if (file == null)
-                return false;
+        //private static bool BeValidImage(IFormFile file)
+        //{
+        //    if (file == null)
+        //        return false;
 
-            var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+        //    var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
 
-            return HMS.Settings.FileExtensions.ImageAllowedExtensions.Contains(extension);
-        }
+        //    return HMS.Settings.FileExtensions.ImageAllowedExtensions.Contains(extension);
+        //}
     }
 }

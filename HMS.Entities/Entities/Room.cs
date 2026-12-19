@@ -7,7 +7,7 @@ namespace HMS.Entities.Entities
 {
     public class Room:IAuditEntity,IDeletedEntity
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
         public string Name { get; set; } = string.Empty;
         public byte Capacity { get; set; }
         public byte Floor { get; set; }

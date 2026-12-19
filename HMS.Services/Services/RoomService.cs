@@ -10,12 +10,12 @@ using HMS.Models.Responses;
 
 namespace HMS.Services.Services;
 
-public class CityService : ICityService
+public class RoomService : IRoomService
 {
     private readonly IMapper _mapper;
     private readonly IUnitOfWork _unitOfWork;
 
-    public CityService(IMapper mapper, IUnitOfWork unitOfWork)
+    public RoomService(IMapper mapper, IUnitOfWork unitOfWork)
     {
         _mapper = mapper;
         _unitOfWork = unitOfWork;
@@ -25,7 +25,7 @@ public class CityService : ICityService
         int pageNumber,
         int pageSize)
     {
-        var query = _unitOfWork.CityRepository
+        var query = _unitOfWork.RoomRepository
             .Queryable()
             .AsNoTracking();
 
@@ -50,7 +50,7 @@ public class CityService : ICityService
 
     public async Task<ICollection<AdminRoomResponse>> GetAll()
     {
-        return await _unitOfWork.CityRepository
+        return await _unitOfWork.RoomRepository
             .Queryable()
             .AsNoTracking()
             .OrderBy(x => x.Name)
@@ -58,20 +58,17 @@ public class CityService : ICityService
             {
                 Id = x.Id,
                 Name = x.Name,
-                NameAr = x.NameAr,
-                Description = x.Description,
-                DescriptionAr = x.DescriptionAr
             })
             .ToListAsync();
     }
 
-    public async Task<AdminRoomResponse?> GetByIdAsync(int id)
+    public async Task<AdminRoomResponse?> GetByIdAsync(Guid id)
     {
-        var entity = await _unitOfWork.CityRepository
+        var entity = await _unitOfWork.RoomRepository
             .GetByIdAsync(id);
 
         if (entity == null)
-            throw new BadHttpRequestException($"City with id {id} not found.");
+            throw new BadHttpRequestException($"Room with id {id} not found.");
 
         return _mapper.Map<AdminRoomResponse>(entity);
     }
@@ -81,30 +78,30 @@ public class CityService : ICityService
         if (request is null)
             throw new ArgumentNullException(nameof(request));
 
-        var entity = _mapper.Map<City>(request);
+        var entity = _mapper.Map<Room>(request);
 
 
-        await _unitOfWork.CityRepository.AddAsync(entity);
-        await _unitOfWork.SaveChangesAsync();
+        await _unitOfWork.RoomRepository.AddAsync(entity);
+        var result = await _unitOfWork.SaveChangesAsync();
 
-        if (entity.Id <= 0)
-            throw new InvalidOperationException("Failed to create City.");
+        if (result <=0)
+            throw new InvalidOperationException("Failed to create Room.");
 
 
         return _mapper.Map<AdminRoomResponse>(entity);
     }
 
     public async Task<AdminRoomResponse> UpdateAsync(
-        int id,
+        Guid id,
         UpdateRoomRequest request)
     {
         if (request is null)
             throw new ArgumentNullException(nameof(request));
 
-        var entity = await _unitOfWork.CityRepository.GetByIdAsync(id);
+        var entity = await _unitOfWork.RoomRepository.GetByIdAsync(id);
 
         if (entity == null)
-            throw new BadHttpRequestException($"City with id {id} not found.");
+            throw new BadHttpRequestException($"Room with id {id} not found.");
 
         _mapper.Map(request, entity);
 
@@ -114,14 +111,14 @@ public class CityService : ICityService
         return _mapper.Map<AdminRoomResponse>(entity);
     }
 
-    public async Task<AdminRoomResponse> DeleteAsync(int id)
+    public async Task<AdminRoomResponse> DeleteAsync(Guid id)
     {
-        var entity = await _unitOfWork.CityRepository.GetByIdAsync(id);
+        var entity = await _unitOfWork.RoomRepository.GetByIdAsync(id);
 
         if (entity == null)
-            throw new BadHttpRequestException($"City with id {id} not found.");
+            throw new BadHttpRequestException($"Room with id {id} not found.");
 
-        await _unitOfWork.CityRepository.DeleteByIdAsync(id);
+        await _unitOfWork.RoomRepository.DeleteByIdAsync(id);
         await _unitOfWork.SaveChangesAsync();
         
 
@@ -129,12 +126,12 @@ public class CityService : ICityService
     }
 }
 
-public interface ICityService
+public interface IRoomService
 {
-    Task<AdminRoomResponse?> GetByIdAsync(int id);
+    Task<AdminRoomResponse?> GetByIdAsync(Guid id);
     Task<PaginatedResult<AdminRoomResponse?>> PaginatedListAsync(int pageNumber, int pageSize);
     Task<ICollection<AdminRoomResponse>> GetAll();
     Task<AdminRoomResponse> CreateAsync(CreateBookingRequest request);
-    Task<AdminRoomResponse> UpdateAsync(int id, UpdateRoomRequest request);
-    Task<AdminRoomResponse> DeleteAsync(int id);
+    Task<AdminRoomResponse> UpdateAsync(Guid id, UpdateRoomRequest request);
+    Task<AdminRoomResponse> DeleteAsync(Guid id);
 }
