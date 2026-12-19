@@ -19,7 +19,7 @@ namespace HMS.Admin.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Get(
             AppFileType objectType,
-            int objectId)
+            int objectId, CancellationToken cancellationToken)
         {
             var file = await _appFileService.GetFileAsync(
                 objectType,

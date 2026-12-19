@@ -141,27 +141,12 @@ public class BookingService : IBookingService
     }
     private async Task<bool> CheckIfTheRoomAvailableOnDateTime(Guid roomId, DateTime startDateTime, DateTime endDateTime)
     {
-        if(endDateTime> startDateTime)
-            throw new InvalidOperationException("End date and time must be greater than start date and time.");
-
-        if(endDateTime-startDateTime > TimeSpan.FromHours(4))
-            throw new InvalidOperationException("Booking duration cannot exceed 4 hours.");
-        if(startDateTime < DateTime.Now)
-            throw new InvalidOperationException("Booking cannot be made for past date and time.");
-        if(startDateTime.Date != endDateTime.Date)
-            throw new InvalidOperationException("Booking must start and end on the same day.");
-        if(startDateTime.Hour < 8 || endDateTime.Hour > 20)
-            throw new InvalidOperationException("Booking must be within working hours (8 AM to 8 PM).");
-
-        var overlappingBookings = await _unitOfWork.BookingRepository
+        return await _unitOfWork.BookingRepository
             .Queryable(b => b.RoomId == roomId &&
                             b.StartDateTime <= endDateTime && 
                             b.EndDateTime > startDateTime &&
-                            b.Status != Settings.Enums.BookingStatus.Cancelled&&
-
-                       )
-            .ToListAsync();
-        return !overlappingBookings.Any();
+                            b.Status != Settings.Enums.BookingStatus.Cancelled)
+            .AnyAsync();
     }
 }
 
