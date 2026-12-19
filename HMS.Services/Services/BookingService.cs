@@ -62,18 +62,18 @@ public class BookingService : IBookingService
             .ToListAsync();
     }
 
-    public async Task<AdminRoomResponse?> GetByIdAsync(Guid id)
+    public async Task<AdminBookingResponse?> GetByIdAsync(Guid id)
     {
-        var entity = await _unitOfWork.RoomRepository
+        var entity = await _unitOfWork.BookingRepository
             .GetByIdAsync(id);
 
         if (entity == null)
-            throw new BadHttpRequestException($"Room with id {id} not found.");
+            throw new BadHttpRequestException($"Booking with id {id} not found.");
 
-        return _mapper.Map<AdminRoomResponse>(entity);
+        return _mapper.Map<AdminBookingResponse>(entity);
     }
 
-    public async Task<AdminRoomResponse> CreateAsync(CreateBookingRequest request)
+    public async Task<AdminBookingResponse> CreateAsync(CreateBookingRequest request)
     {
         if (request is null)
             throw new ArgumentNullException(nameof(request));
@@ -88,50 +88,60 @@ public class BookingService : IBookingService
             throw new InvalidOperationException("Failed to create Room.");
 
 
-        return _mapper.Map<AdminRoomResponse>(entity);
+        return _mapper.Map<AdminBookingResponse>(entity);
     }
 
-    public async Task<AdminRoomResponse> UpdateAsync(
+    public async Task<AdminBookingResponse> UpdateAsync(
         Guid id,
-        UpdateRoomRequest request)
+        UpdateBookingRequest request)
     {
         if (request is null)
             throw new ArgumentNullException(nameof(request));
 
-        var entity = await _unitOfWork.RoomRepository.GetByIdAsync(id);
+        var entity = await _unitOfWork.BookingRepository.GetByIdAsync(id);
 
         if (entity == null)
-            throw new BadHttpRequestException($"Room with id {id} not found.");
+            throw new BadHttpRequestException($"Booking with id {id} not found.");
 
         _mapper.Map(request, entity);
 
 
         await _unitOfWork.SaveChangesAsync();
 
-        return _mapper.Map<AdminRoomResponse>(entity);
+        return _mapper.Map<AdminBookingResponse>(entity);
     }
 
-    public async Task<AdminRoomResponse> DeleteAsync(Guid id)
+    public async Task<AdminBookingResponse> DeleteAsync(Guid id)
     {
-        var entity = await _unitOfWork.RoomRepository.GetByIdAsync(id);
+        var entity = await _unitOfWork.BookingRepository.GetByIdAsync(id);
 
         if (entity == null)
-            throw new BadHttpRequestException($"Room with id {id} not found.");
+            throw new BadHttpRequestException($"Booking with id {id} not found.");
 
-        await _unitOfWork.RoomRepository.DeleteByIdAsync(id);
+        await _unitOfWork.BookingRepository.DeleteByIdAsync(id);
         await _unitOfWork.SaveChangesAsync();
         
 
-        return _mapper.Map<AdminRoomResponse>(entity);
+        return _mapper.Map<AdminBookingResponse>(entity);
+    }
+    public async Task<AdminBookingResponse> CancelAsync(Guid id)
+    {
+        var entity = await _unitOfWork.BookingRepository.GetByIdAsync(id);
+        if (entity == null)
+            throw new BadHttpRequestException($"Booking with id {id} not found.");
+        entity.Status = Settings.Enums.BookingStatus.Cancelled;
+        await _unitOfWork.SaveChangesAsync();
+        return _mapper.Map<AdminBookingResponse>(entity);
     }
 }
 
-public interface IRoomService
+public interface IBookingService
 {
-    Task<AdminRoomResponse?> GetByIdAsync(Guid id);
-    Task<PaginatedResult<AdminRoomResponse?>> PaginatedListAsync(int pageNumber, int pageSize);
-    Task<ICollection<AdminRoomResponse>> GetAll();
-    Task<AdminRoomResponse> CreateAsync(CreateBookingRequest request);
-    Task<AdminRoomResponse> UpdateAsync(Guid id, UpdateRoomRequest request);
-    Task<AdminRoomResponse> DeleteAsync(Guid id);
+    Task<AdminBookingResponse?> GetByIdAsync(Guid id);
+    Task<PaginatedResult<AdminBookingResponse?>> PaginatedListAsync(int pageNumber, int pageSize);
+    Task<ICollection<AdminBookingResponse>> GetAll();
+    Task<AdminBookingResponse> CreateAsync(CreateBookingRequest request);
+    Task<AdminBookingResponse> UpdateAsync(Guid id, UpdateBookingRequest request);
+    Task<AdminBookingResponse> DeleteAsync(Guid id);
+    Task<AdminBookingResponse> CancelAsync(Guid id);
 }
