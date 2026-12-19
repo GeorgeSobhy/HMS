@@ -13,7 +13,7 @@ public class AdminProfile : Profile
 {
     public AdminProfile()
     {
-        CreateMap<CreateCityRequest, City>();
+        CreateMap<CreateRoomRequest, City>();
         CreateMap<City, AdminCityResponse>();       
 
     }

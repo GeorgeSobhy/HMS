@@ -35,6 +35,7 @@ public interface IUnitOfWork : IDisposable
         CancellationToken cancellationToken = default);
 
     
-    IGenericRepository<City> CityRepository { get; }
+    IGenericRepository<AppBooking> BookingRepository { get; }
+    IGenericRepository<Room> RoomRepository { get; }
 
 }

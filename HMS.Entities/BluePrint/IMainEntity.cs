@@ -9,7 +9,7 @@ namespace HMS.Entities.BluePrint
 {
     public interface IMainEntity
     {
-        public int Id { get; set; }
+        public Guid Id { get; set; }
 
 
         public bool IsDeleted { get; set; }

@@ -21,7 +21,8 @@ public sealed class UnitOfWork : IUnitOfWork
     private IDbContextTransaction? _transaction;
 
    
-    private IGenericRepository<City>? _cityRepository;
+    private IGenericRepository<AppBooking>? _bookingRepository;
+    private IGenericRepository<Room>? _roomRepository;
     private bool _disposed;
 
     public UnitOfWork(
@@ -39,9 +40,12 @@ public sealed class UnitOfWork : IUnitOfWork
     #region Repositories
 
   
-    public IGenericRepository<City> CityRepository =>
-        _cityRepository ??=
-            new GenericRepository<City>(_context, _httpContextAccessor, _mapperConfig);
+    public IGenericRepository<AppBooking> BookingRepository =>
+        _bookingRepository ??=
+            new GenericRepository<AppBooking>(_context, _httpContextAccessor, _mapperConfig);
+    public IGenericRepository<Room> RoomRepository =>
+    _roomRepository ??=
+        new GenericRepository<Room>(_context, _httpContextAccessor, _mapperConfig);
 
 
     #endregion

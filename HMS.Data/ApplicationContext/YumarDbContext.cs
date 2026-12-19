@@ -20,14 +20,14 @@ namespace HMS.Data.ApplicationContext
 
 
         public DbSet<AppFile> AppFiles { get; set; }
-        public DbSet<City> Cities { get; set; }
+        public DbSet<Room> Rooms { get; set; }
+        public DbSet<AppBooking> Booking { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
             
             builder.Entity<AppFile>().HasQueryFilter(i => !i.IsDeleted);
-            // Keep the existing database table while using the AppFile CLR name.
             builder.Entity<AppFile>().ToTable("Files");
 
 
