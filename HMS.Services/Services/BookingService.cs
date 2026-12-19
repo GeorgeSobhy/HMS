@@ -6,6 +6,7 @@ using HMS.Entities.Entities;
 using HMS.Models.Requests.CreateRequests;
 using HMS.Models.Requests.UpdateRequests;
 using HMS.Models.Responses;
+using System.Data;
 
 
 namespace HMS.Services.Services;
@@ -78,18 +79,29 @@ public class BookingService : IBookingService
         if (request is null)
             throw new ArgumentNullException(nameof(request));
 
-        if (!await CheckIfTheRoomAvailableOnDateTime(request.RoomId, request.StartDateTime, request.EndDateTime))
-            throw new InvalidOperationException("The room is not available for the selected date and time.");
+        AppBooking? entity = null;
+        await _unitOfWork.ExecuteInTransactionAsync(async () =>
+        {
+            if (!await RoomExistsAsync(request.RoomId))
+                throw new BadHttpRequestException($"Room with id {request.RoomId} not found.");
 
-        var entity = _mapper.Map<Room>(request);
+            if (await HasOverlappingBookingAsync(
+                    request.RoomId, request.StartDateTime, request.EndDateTime))
+                throw new InvalidOperationException("The room is not available for the selected date and time.");
 
+            entity = new AppBooking
+            {
+                Id = Guid.NewGuid(),
+                RoomId = request.RoomId,
+                Title = request.Title!,
+                StartDateTime = request.StartDateTime,
+                EndDateTime = request.EndDateTime,
+                Status = Settings.Enums.BookingStatus.Confirmed,
+                CreatedAt = DateTime.UtcNow
+            };
 
-        await _unitOfWork.RoomRepository.AddAsync(entity);
-        var result = await _unitOfWork.SaveChangesAsync();
-
-        if (result <=0)
-            throw new InvalidOperationException("Failed to create Room.");
-
+            await _unitOfWork.BookingRepository.AddAsync(entity);
+        }, IsolationLevel.Serializable);
 
         return _mapper.Map<AdminBookingResponse>(entity);
     }
@@ -101,18 +113,26 @@ public class BookingService : IBookingService
         if (request is null)
             throw new ArgumentNullException(nameof(request));
 
-        if (!await CheckIfTheRoomAvailableOnDateTime(request.RoomId, request.StartDateTime, request.EndDateTime))
-            throw new InvalidOperationException("The room is not available for the selected date and time.");
+        AppBooking? entity = null;
+        await _unitOfWork.ExecuteInTransactionAsync(async () =>
+        {
+            entity = await _unitOfWork.BookingRepository.GetByIdAsync(id);
 
-        var entity = await _unitOfWork.BookingRepository.GetByIdAsync(id);
+            if (entity == null)
+                throw new BadHttpRequestException($"Booking with id {id} not found.");
 
-        if (entity == null)
-            throw new BadHttpRequestException($"Booking with id {id} not found.");
+            if (!await RoomExistsAsync(request.RoomId))
+                throw new BadHttpRequestException($"Room with id {request.RoomId} not found.");
 
-        _mapper.Map(request, entity);
+            if (await HasOverlappingBookingAsync(
+                    request.RoomId, request.StartDateTime, request.EndDateTime, id))
+                throw new InvalidOperationException("The room is not available for the selected date and time.");
 
-
-        await _unitOfWork.SaveChangesAsync();
+            entity.RoomId = request.RoomId;
+            entity.Title = request.Title!;
+            entity.StartDateTime = request.StartDateTime;
+            entity.EndDateTime = request.EndDateTime;
+        }, IsolationLevel.Serializable);
 
         return _mapper.Map<AdminBookingResponse>(entity);
     }
@@ -139,13 +159,27 @@ public class BookingService : IBookingService
         await _unitOfWork.SaveChangesAsync();
         return _mapper.Map<AdminBookingResponse>(entity);
     }
-    private async Task<bool> CheckIfTheRoomAvailableOnDateTime(Guid roomId, DateTime startDateTime, DateTime endDateTime)
+    private Task<bool> RoomExistsAsync(Guid roomId)
     {
-        return await _unitOfWork.BookingRepository
-            .Queryable(b => b.RoomId == roomId &&
-                            b.StartDateTime <= endDateTime && 
-                            b.EndDateTime > startDateTime &&
-                            b.Status != Settings.Enums.BookingStatus.Cancelled)
+        return _unitOfWork.RoomRepository
+            .Queryable(room => room.Id == roomId && !room.IsDeleted)
+            .AnyAsync();
+    }
+
+    private Task<bool> HasOverlappingBookingAsync(
+        Guid roomId,
+        DateTime startDateTime,
+        DateTime endDateTime,
+        Guid? excludedBookingId = null)
+    {
+        return _unitOfWork.BookingRepository
+            .Queryable(booking =>
+                booking.RoomId == roomId &&
+                (!excludedBookingId.HasValue || booking.Id != excludedBookingId.Value) &&
+                booking.StartDateTime < endDateTime &&
+                booking.EndDateTime > startDateTime &&
+                booking.Status != Settings.Enums.BookingStatus.Cancelled &&
+                !booking.IsDeleted)
             .AnyAsync();
     }
 }
