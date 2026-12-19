@@ -21,7 +21,7 @@ public class CityService : ICityService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<PaginatedResult<AdminCityResponse?>> PaginatedListAsync(
+    public async Task<PaginatedResult<AdminRoomResponse?>> PaginatedListAsync(
         int pageNumber,
         int pageSize)
     {
@@ -37,9 +37,9 @@ public class CityService : ICityService
             .Take(pageSize)
             .ToListAsync();
 
-        var mappedItems = items.Select(_mapper.Map<AdminCityResponse>).ToList();
+        var mappedItems = items.Select(_mapper.Map<AdminRoomResponse>).ToList();
 
-        return new PaginatedResult<AdminCityResponse?>
+        return new PaginatedResult<AdminRoomResponse?>
         {
             Items = mappedItems,
             CurrentPage = pageNumber,
@@ -48,13 +48,13 @@ public class CityService : ICityService
         };
     }
 
-    public async Task<ICollection<AdminCityResponse>> GetAll()
+    public async Task<ICollection<AdminRoomResponse>> GetAll()
     {
         return await _unitOfWork.CityRepository
             .Queryable()
             .AsNoTracking()
             .OrderBy(x => x.Name)
-            .Select(x => new AdminCityResponse
+            .Select(x => new AdminRoomResponse
             {
                 Id = x.Id,
                 Name = x.Name,
@@ -65,7 +65,7 @@ public class CityService : ICityService
             .ToListAsync();
     }
 
-    public async Task<AdminCityResponse?> GetByIdAsync(int id)
+    public async Task<AdminRoomResponse?> GetByIdAsync(int id)
     {
         var entity = await _unitOfWork.CityRepository
             .GetByIdAsync(id);
@@ -73,10 +73,10 @@ public class CityService : ICityService
         if (entity == null)
             throw new BadHttpRequestException($"City with id {id} not found.");
 
-        return _mapper.Map<AdminCityResponse>(entity);
+        return _mapper.Map<AdminRoomResponse>(entity);
     }
 
-    public async Task<AdminCityResponse> CreateAsync(CreateCityRequest request)
+    public async Task<AdminRoomResponse> CreateAsync(CreateBookingRequest request)
     {
         if (request is null)
             throw new ArgumentNullException(nameof(request));
@@ -91,12 +91,12 @@ public class CityService : ICityService
             throw new InvalidOperationException("Failed to create City.");
 
 
-        return _mapper.Map<AdminCityResponse>(entity);
+        return _mapper.Map<AdminRoomResponse>(entity);
     }
 
-    public async Task<AdminCityResponse> UpdateAsync(
+    public async Task<AdminRoomResponse> UpdateAsync(
         int id,
-        UpdateCityRequest request)
+        UpdateRoomRequest request)
     {
         if (request is null)
             throw new ArgumentNullException(nameof(request));
@@ -111,10 +111,10 @@ public class CityService : ICityService
 
         await _unitOfWork.SaveChangesAsync();
 
-        return _mapper.Map<AdminCityResponse>(entity);
+        return _mapper.Map<AdminRoomResponse>(entity);
     }
 
-    public async Task<AdminCityResponse> DeleteAsync(int id)
+    public async Task<AdminRoomResponse> DeleteAsync(int id)
     {
         var entity = await _unitOfWork.CityRepository.GetByIdAsync(id);
 
@@ -125,16 +125,16 @@ public class CityService : ICityService
         await _unitOfWork.SaveChangesAsync();
         
 
-        return _mapper.Map<AdminCityResponse>(entity);
+        return _mapper.Map<AdminRoomResponse>(entity);
     }
 }
 
 public interface ICityService
 {
-    Task<AdminCityResponse?> GetByIdAsync(int id);
-    Task<PaginatedResult<AdminCityResponse?>> PaginatedListAsync(int pageNumber, int pageSize);
-    Task<ICollection<AdminCityResponse>> GetAll();
-    Task<AdminCityResponse> CreateAsync(CreateCityRequest request);
-    Task<AdminCityResponse> UpdateAsync(int id, UpdateCityRequest request);
-    Task<AdminCityResponse> DeleteAsync(int id);
+    Task<AdminRoomResponse?> GetByIdAsync(int id);
+    Task<PaginatedResult<AdminRoomResponse?>> PaginatedListAsync(int pageNumber, int pageSize);
+    Task<ICollection<AdminRoomResponse>> GetAll();
+    Task<AdminRoomResponse> CreateAsync(CreateBookingRequest request);
+    Task<AdminRoomResponse> UpdateAsync(int id, UpdateRoomRequest request);
+    Task<AdminRoomResponse> DeleteAsync(int id);
 }

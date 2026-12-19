@@ -29,7 +29,7 @@ public class CitiesController : MyCustomControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateCityRequest request)
+    public async Task<IActionResult> Create([FromBody] CreateBookingRequest request)
     {
         var response = await _cityService.CreateAsync(request);
         return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
@@ -43,7 +43,7 @@ public class CitiesController : MyCustomControllerBase
     }
 
     [HttpPost("{id}")]
-    public async Task<IActionResult> Update(int id, [FromBody] UpdateCityRequest request)
+    public async Task<IActionResult> Update(int id, [FromBody] UpdateRoomRequest request)
     {
         var response = await _cityService.UpdateAsync(id, request);
         return response == null ? NotFound() : Ok(response);

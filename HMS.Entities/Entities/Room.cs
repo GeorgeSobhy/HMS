@@ -9,8 +9,8 @@ namespace HMS.Entities.Entities
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
-        public byte Capacity;
-        public byte Floor;
+        public byte Capacity { get; set; }
+        public byte Floor { get; set; }
 
         public ICollection<AppBooking> Bookings { get; set; } = [];
 

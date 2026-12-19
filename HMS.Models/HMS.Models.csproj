@@ -21,4 +21,8 @@
     <ProjectReference Include="..\HMS.Entities\HMS.Entities.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Responses\User Responses\" />
+  </ItemGroup>
+
 </Project>

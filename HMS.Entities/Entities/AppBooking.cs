@@ -10,9 +10,7 @@ namespace HMS.Entities.Entities
     {
         public Guid Id { get; set; }
 
-        public string? Title;
-        public string BookedByName { get; set; } = null!;
-        public string email { get; set; } = null!;
+        public string? Title { get; set; }
         public DateTime StartDateTime { get; set; }
         public DateTime EndDateTime { get; set; }
         public DateTime CreatedAt { get; set; }

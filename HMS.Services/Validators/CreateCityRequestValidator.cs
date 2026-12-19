@@ -9,7 +9,7 @@ using HMS.Models.Requests.CreateRequests;
 namespace HMS.Services.Validators
 {
 
-    public class CreateCityRequestValidator : AbstractValidator<CreateCityRequest>
+    public class CreateCityRequestValidator : AbstractValidator<CreateBookingRequest>
     {
 
 

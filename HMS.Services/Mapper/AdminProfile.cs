@@ -13,8 +13,9 @@ public class AdminProfile : Profile
 {
     public AdminProfile()
     {
-        CreateMap<CreateRoomRequest, City>();
-        CreateMap<City, AdminCityResponse>();       
-
+        CreateMap<CreateRoomRequest, Room>();
+        CreateMap<Room, AdminRoomResponse>();
+        CreateMap<CreateBookingRequest, AppBooking>();
+        CreateMap<AppBooking, AdminBookingResponse>();
     }
 }
