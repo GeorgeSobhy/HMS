@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HMS.Services.Seeding;
 
-public sealed class MeetingRoomSeeder
+public sealed class RoomSeeder
 {
     private readonly HMSDbContext _db;
 
-    public MeetingRoomSeeder(HMSDbContext db)
+    public RoomSeeder(HMSDbContext db)
     {
         _db = db;
     }

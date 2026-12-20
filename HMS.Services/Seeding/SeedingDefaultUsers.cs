@@ -44,6 +44,25 @@ namespace HMS.Services.Seeding
                 await userManager.AddToRoleAsync(defaultUser, DefaultRoles.Customer.ToString());
             }
         }
+        public async Task SeedEmployeeAsync()
+        {
+            var defaultUser = new ApplicationUser
+            {
+                UserName = "01085788996",
+                PhoneNumber = "01085788996",
+                FirstName = "Ali",
+                SecondName = "Zien",
+                IsActive = true
+            };
+
+            var user = await userManager.FindByNameAsync(defaultUser.UserName);
+
+            if (user == null)
+            {
+                await userManager.CreateAsync(defaultUser, "P@ssword123");
+                await userManager.AddToRoleAsync(defaultUser, DefaultRoles.Employee.ToString());
+            }
+        }
 
         public async Task SeedSuperAdminUserAsync()
         {

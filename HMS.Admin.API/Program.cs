@@ -143,6 +143,7 @@ builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 builder.Services.AddScoped<SeedingDefaultRoles>();
 builder.Services.AddScoped<SeedingDefaultUsers>();
+builder.Services.AddScoped<RoomSeeder>();
 builder.Services.AddScoped<PermissionGenerator>();
 
 
@@ -269,17 +270,21 @@ app.UseRequestLocalization(localizationOptions);
 // =======================
 
 
-if (app.Environment.IsDevelopment())
+using (var scope = app.Services.CreateScope())
 {
-    using (var scope = app.Services.CreateScope())
-    {
-        var roleSeeder = scope.ServiceProvider.GetRequiredService<SeedingDefaultRoles>();
-        var userSeeder = scope.ServiceProvider.GetRequiredService<SeedingDefaultUsers>();
+    var roleSeeder = scope.ServiceProvider.GetRequiredService<SeedingDefaultRoles>();
+    var userSeeder = scope.ServiceProvider.GetRequiredService<SeedingDefaultUsers>();
+    var roomSeeder = scope.ServiceProvider.GetRequiredService<RoomSeeder>();
 
-        await roleSeeder.SeedAsync();
+    await roleSeeder.SeedAsync();
+    await userSeeder.SeedEmployeeAsync();
+
+    if (app.Environment.IsDevelopment())
+    {
         await userSeeder.SeedBasicUserAsync();
         await userSeeder.SeedSuperAdminUserAsync();
         await userSeeder.SeedClaimsForAdminRole();
+        await roomSeeder.SeedAsync();
     }
 }
 
@@ -294,7 +299,7 @@ app.UseRouting();
 // Allow-Origin and Allow-Credentials headers for the selected endpoint.
 app.UseCors("AllowFrontend");
 
-//app.UseMiddleware<GlobalExceptionMiddleware>();
+app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
