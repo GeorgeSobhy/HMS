@@ -1,4 +1,5 @@
 ﻿using HMS.Entities.BluePrint;
+using HMS.Entities.Identity;
 using HMS.Settings.Enums;
 using System;
 using System.Collections.Generic;
@@ -17,7 +18,8 @@ namespace HMS.Entities.Entities
         public BookingStatus Status { get; set; } = BookingStatus.Confirmed;
         public DateTime? CancellationDateTime { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
-
+        public string BookingAgentId { get; set; } = null!;
+        public ApplicationUser BookingAgent { get; set; } = null!;
         public Guid RoomId { get; set; }
         public Room Room { get; set; } = null!;
 
