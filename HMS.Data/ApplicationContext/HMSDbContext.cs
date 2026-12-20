@@ -29,6 +29,7 @@ namespace HMS.Data.ApplicationContext
             
             builder.Entity<AppFile>().HasQueryFilter(i => !i.IsDeleted);
             builder.Entity<AppFile>().ToTable("Files");
+            builder.Entity<AppFile>().Ignore(file => file.Entity);
 
 
             

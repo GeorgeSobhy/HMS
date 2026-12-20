@@ -5,7 +5,7 @@ using HMS.Settings.Enums;
 
 namespace HMS.Entities.Entities
 {
-        public class AppFile:IDeletedEntity
+        public class AppFile:IDeletedEntity,IAuditEntity
     {
         public Guid Id { get; set; }
 
@@ -17,7 +17,7 @@ namespace HMS.Entities.Entities
 
         public string FileName { get; set; } = null!;
         public int? MainEntity { get; set; }
-        public IMainEntity? MenuItem { get; set; } = null!;
+        public IMainEntity? Entity { get; set; } = null!;
 
         public bool IsDeleted { get; set; }
         public DateTime? DeletionDate { get; set; }
