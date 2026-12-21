@@ -14,10 +14,10 @@ public class RoomsController : MyCustomControllerBase
         _roomService = roomService;
     }
 
-    [HttpGet("/{Id}/booking")]
-    public async Task<IActionResult> GetBookingOnADay(Guid Id,[FromQuery]DateOnly BeginningDate)
+    [HttpGet("{id}/booking")]
+    public async Task<IActionResult> GetBookingOnADay(Guid id, [FromQuery] DateOnly beginningDate)
     {
-        return Ok(await _roomService.GetAllOnADay(Id,BeginningDate));
+        return Ok(await _roomService.GetAllOnADay(id, beginningDate));
     }
 
     [HttpGet]

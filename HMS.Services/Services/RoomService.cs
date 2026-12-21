@@ -128,12 +128,29 @@ public class RoomService : IRoomService
 
         return _mapper.Map<AdminRoomResponse>(entity);
     }
-    public async Task<List<RoomResponse>> GetAllOnADay(Guid Id, DateOnly beginningDate)
+    public async Task<List<BookingResponse>> GetAllOnADay(Guid roomId, DateOnly beginningDate)
     {
-        return _unitOfWork.BookingRepository
-            .Queryable(r => r.Id == Id && DateOnly.FromDateTime(r.CreatedAt) == beginningDate)
-            .Select(_mapper.Map<RoomResponse>)
-            .ToList();
+        var dayStart = beginningDate.ToDateTime(TimeOnly.MinValue);
+        var dayEnd = dayStart.AddDays(1);
+
+        return await _unitOfWork.BookingRepository
+            .Queryable(booking =>
+                booking.RoomId == roomId &&
+                booking.StartDateTime < dayEnd &&
+                booking.EndDateTime > dayStart &&
+                booking.Status != Settings.Enums.BookingStatus.Cancelled &&
+                !booking.IsDeleted)
+            .AsNoTracking()
+            .OrderBy(booking => booking.StartDateTime)
+            .Select(booking => new BookingResponse
+            {
+                Id = booking.Id,
+                Title = booking.Title,
+                BookingAgentUsername = booking.BookingAgent.UserName,
+                StartDateTime = booking.StartDateTime,
+                EndDateTime = booking.EndDateTime
+            })
+            .ToListAsync();
     }
     public async Task<PaginatedResult<RoomResponse>> PaginatedListAsync(
         int pageNumber,
@@ -172,7 +189,7 @@ public class RoomService : IRoomService
 
 public interface IRoomService
 {
-    Task<List<RoomResponse>> GetAllOnADay(Guid Id, DateOnly beginningDate);
+    Task<List<BookingResponse>> GetAllOnADay(Guid roomId, DateOnly beginningDate);
     Task<AdminRoomResponse?> AdminGetByIdAsync(Guid id);
     Task<PaginatedResult<AdminRoomResponse?>> AdminPaginatedListAsync(int pageNumber, int pageSize);
     Task<ICollection<AdminRoomResponse>> AdminGetAll();

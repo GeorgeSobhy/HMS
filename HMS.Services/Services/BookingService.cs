@@ -78,7 +78,9 @@ public class BookingService : IBookingService
         if (entity == null)
             throw new BadHttpRequestException($"Booking with id {id} not found.");
 
-        return _mapper.Map<AdminBookingResponse>(entity);
+        var response = _mapper.Map<AdminBookingResponse>(entity);
+        response.BookingAgentUsername = await GetBookingAgentUsernameAsync(entity!.Id);
+        return response;
     }
 
     public async Task<AdminBookingResponse> CreateAsync(CreateBookingRequest request)
@@ -98,7 +100,9 @@ public class BookingService : IBookingService
 
             if (await HasOverlappingBookingAsync(
                     request.RoomId, request.StartDateTime, request.EndDateTime))
-                throw new InvalidOperationException("The room is not available for the selected date and time.");
+                throw new GenericException(
+                    "The room is not available for the selected date and time.",
+                    StatusCodes.Status409Conflict);
 
             entity = new AppBooking
             {
@@ -115,7 +119,9 @@ public class BookingService : IBookingService
             await _unitOfWork.BookingRepository.AddAsync(entity);
         }, IsolationLevel.Serializable);
 
-        return _mapper.Map<AdminBookingResponse>(entity);
+        var response = _mapper.Map<AdminBookingResponse>(entity);
+        response.BookingAgentUsername = await GetBookingAgentUsernameAsync(entity!.Id);
+        return response;
     }
 
     public async Task<AdminBookingResponse> UpdateAsync(
@@ -138,7 +144,9 @@ public class BookingService : IBookingService
 
             if (await HasOverlappingBookingAsync(
                     request.RoomId, request.StartDateTime, request.EndDateTime, id))
-                throw new InvalidOperationException("The room is not available for the selected date and time.");
+                throw new GenericException(
+                    "The room is not available for the selected date and time.",
+                    StatusCodes.Status409Conflict);
 
             entity.RoomId = request.RoomId;
             entity.Title = request.Title!;
@@ -146,7 +154,9 @@ public class BookingService : IBookingService
             entity.EndDateTime = request.EndDateTime;
         }, IsolationLevel.Serializable);
 
-        return _mapper.Map<AdminBookingResponse>(entity);
+        var response = _mapper.Map<AdminBookingResponse>(entity);
+        response.BookingAgentUsername = await GetBookingAgentUsernameAsync(entity!.Id);
+        return response;
     }
 
     public async Task<AdminBookingResponse> DeleteAsync(Guid id)
@@ -176,6 +186,14 @@ public class BookingService : IBookingService
         return _unitOfWork.RoomRepository
             .Queryable(room => room.Id == roomId && !room.IsDeleted)
             .AnyAsync();
+    }
+
+    private Task<string?> GetBookingAgentUsernameAsync(Guid bookingId)
+    {
+        return _unitOfWork.BookingRepository
+            .Queryable(booking => booking.Id == bookingId)
+            .Select(booking => booking.BookingAgent.UserName)
+            .SingleOrDefaultAsync();
     }
 
     private Task<bool> HasOverlappingBookingAsync(

@@ -19,10 +19,10 @@ public class RoomsController : MyCustomControllerBase
     {
         return Ok(await _roomService.AdminGetAll());
     }
-    [HttpGet("/{Id}/booking")]
-    public async Task<IActionResult> GetBookingOnADay(Guid Id,[FromQuery]DateOnly BeginningDate)
+    [HttpGet("{id}/booking")]
+    public async Task<IActionResult> GetBookingOnADay(Guid id, [FromQuery] DateOnly beginningDate)
     {
-        return Ok(await _roomService.GetAllOnADay(Id,BeginningDate));
+        return Ok(await _roomService.GetAllOnADay(id, beginningDate));
     }
 
     [HttpGet]
@@ -50,14 +50,14 @@ public class RoomsController : MyCustomControllerBase
     [HttpPost("{id}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] UpdateRoomRequest request)
     {
-        var response = await _roomService.UpdateAsync(id, request);
+        var response = await _roomService.AdminUpdateAsync(id, request);
         return response == null ? NotFound() : Ok(response);
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(Guid id)
     {
-        var response = await _roomService.DeleteAsync(id);
+        var response = await _roomService.AdminDeleteAsync(id);
         return response == null ? NotFound() : Ok(response);
     }
 }
