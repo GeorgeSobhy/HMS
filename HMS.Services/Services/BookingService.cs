@@ -6,7 +6,9 @@ using HMS.Entities.Entities;
 using HMS.Models.Requests.CreateRequests;
 using HMS.Models.Requests.UpdateRequests;
 using HMS.Models.Responses;
+using HMS.Services.Exceptions;
 using System.Data;
+using System.Security.Claims;
 
 
 namespace HMS.Services.Services;
@@ -15,11 +17,16 @@ public class BookingService : IBookingService
 {
     private readonly IMapper _mapper;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IHttpContextAccessor _httpContextAccessor;
 
-    public BookingService(IMapper mapper, IUnitOfWork unitOfWork)
+    public BookingService(
+        IMapper mapper,
+        IUnitOfWork unitOfWork,
+        IHttpContextAccessor httpContextAccessor)
     {
         _mapper = mapper;
         _unitOfWork = unitOfWork;
+        _httpContextAccessor = httpContextAccessor;
     }
 
     public async Task<PaginatedResult<AdminBookingResponse?>> PaginatedListAsync(
@@ -80,6 +87,10 @@ public class BookingService : IBookingService
             throw new ArgumentNullException(nameof(request));
 
         AppBooking? entity = null;
+        var bookingAgentId = _httpContextAccessor.HttpContext?.User.FindFirstValue("sub");
+        if (string.IsNullOrWhiteSpace(bookingAgentId))
+            throw new GenericException("Authentication is required to create a booking.", StatusCodes.Status401Unauthorized);
+
         await _unitOfWork.ExecuteInTransactionAsync(async () =>
         {
             if (!await RoomExistsAsync(request.RoomId))
@@ -96,6 +107,7 @@ public class BookingService : IBookingService
                 Title = request.Title!,
                 StartDateTime = request.StartDateTime,
                 EndDateTime = request.EndDateTime,
+                BookingAgentId = bookingAgentId,
                 Status = Settings.Enums.BookingStatus.Confirmed,
                 CreatedAt = DateTime.UtcNow
             };

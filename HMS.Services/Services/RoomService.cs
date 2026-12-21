@@ -1,11 +1,13 @@
 using AutoMapper;
-using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
-using Repository.Pattern.UnitOfWork;
 using HMS.Entities.Entities;
 using HMS.Models.Requests.CreateRequests;
 using HMS.Models.Requests.UpdateRequests;
 using HMS.Models.Responses;
+using HMS.Models.Responses.User_Responses;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+using Repository.Pattern.UnitOfWork;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 
 namespace HMS.Services.Services;
@@ -21,7 +23,7 @@ public class RoomService : IRoomService
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<PaginatedResult<AdminRoomResponse?>> PaginatedListAsync(
+    public async Task<PaginatedResult<AdminRoomResponse?>> AdminPaginatedListAsync(
         int pageNumber,
         int pageSize)
     {
@@ -48,7 +50,7 @@ public class RoomService : IRoomService
         };
     }
 
-    public async Task<ICollection<AdminRoomResponse>> GetAll()
+    public async Task<ICollection<AdminRoomResponse>> AdminGetAll()
     {
         return await _unitOfWork.RoomRepository
             .Queryable()
@@ -62,7 +64,7 @@ public class RoomService : IRoomService
             .ToListAsync();
     }
 
-    public async Task<AdminRoomResponse?> GetByIdAsync(Guid id)
+    public async Task<AdminRoomResponse?> AdminGetByIdAsync(Guid id)
     {
         var entity = await _unitOfWork.RoomRepository
             .GetByIdAsync(id);
@@ -73,7 +75,7 @@ public class RoomService : IRoomService
         return _mapper.Map<AdminRoomResponse>(entity);
     }
 
-    public async Task<AdminRoomResponse> CreateAsync(CreateRoomRequest request)
+    public async Task<AdminRoomResponse> AdminCreateAsync(CreateRoomRequest request)
     {
         if (request is null)
             throw new ArgumentNullException(nameof(request));
@@ -86,14 +88,14 @@ public class RoomService : IRoomService
         await _unitOfWork.RoomRepository.AddAsync(entity);
         var result = await _unitOfWork.SaveChangesAsync();
 
-        if (result <=0)
+        if (result <= 0)
             throw new InvalidOperationException("Failed to create Room.");
 
 
         return _mapper.Map<AdminRoomResponse>(entity);
     }
 
-    public async Task<AdminRoomResponse> UpdateAsync(
+    public async Task<AdminRoomResponse> AdminUpdateAsync(
         Guid id,
         UpdateRoomRequest request)
     {
@@ -113,7 +115,7 @@ public class RoomService : IRoomService
         return _mapper.Map<AdminRoomResponse>(entity);
     }
 
-    public async Task<AdminRoomResponse> DeleteAsync(Guid id)
+    public async Task<AdminRoomResponse> AdminDeleteAsync(Guid id)
     {
         var entity = await _unitOfWork.RoomRepository.GetByIdAsync(id);
 
@@ -122,27 +124,62 @@ public class RoomService : IRoomService
 
         await _unitOfWork.RoomRepository.DeleteByIdAsync(id);
         await _unitOfWork.SaveChangesAsync();
-        
+
 
         return _mapper.Map<AdminRoomResponse>(entity);
     }
-    public async Task<List<AdminRoomResponse>> GetAllOnADay(Guid Id,DateOnly beginningDate)
+    public async Task<List<RoomResponse>> GetAllOnADay(Guid Id, DateOnly beginningDate)
     {
         return _unitOfWork.BookingRepository
             .Queryable(r => r.Id == Id && DateOnly.FromDateTime(r.CreatedAt) == beginningDate)
-            .Select(_mapper.Map<AdminRoomResponse>)
+            .Select(_mapper.Map<RoomResponse>)
             .ToList();
+    }
+    public async Task<PaginatedResult<RoomResponse>> PaginatedListAsync(
+        int pageNumber,
+        int pageSize)
+    {
+        var query = _unitOfWork.RoomRepository
+            .Queryable()
+            .AsNoTracking()
+            .OrderBy(x => x.Name);
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
+            .OrderBy(x => x.Id)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .Select(x => new RoomResponse
+            {
+                Id = x.Id,
+                Name = x.Name,
+                Capacity = x.Capacity,
+                Floor = x.Floor,
+                IsAvailableNow = !x.Bookings.Any(b => b.StartDateTime <= DateTime.UtcNow && b.EndDateTime >= DateTime.UtcNow)
+            })
+            .ToListAsync();
+        return new PaginatedResult<RoomResponse>
+        {
+            Items = items,
+            CurrentPage = pageNumber,
+            PageSize = pageSize,
+            TotalCount = totalCount
+        };
     }
 
 }
 
 public interface IRoomService
 {
-    Task<List<AdminRoomResponse>> GetAllOnADay(Guid Id,DateOnly beginningDate);
-    Task<AdminRoomResponse?> GetByIdAsync(Guid id);
-    Task<PaginatedResult<AdminRoomResponse?>> PaginatedListAsync(int pageNumber, int pageSize);
-    Task<ICollection<AdminRoomResponse>> GetAll();
-    Task<AdminRoomResponse> CreateAsync(CreateRoomRequest request);
-    Task<AdminRoomResponse> UpdateAsync(Guid id, UpdateRoomRequest request);
-    Task<AdminRoomResponse> DeleteAsync(Guid id);
+    Task<List<RoomResponse>> GetAllOnADay(Guid Id, DateOnly beginningDate);
+    Task<AdminRoomResponse?> AdminGetByIdAsync(Guid id);
+    Task<PaginatedResult<AdminRoomResponse?>> AdminPaginatedListAsync(int pageNumber, int pageSize);
+    Task<ICollection<AdminRoomResponse>> AdminGetAll();
+    Task<AdminRoomResponse> AdminCreateAsync(CreateRoomRequest request);
+    Task<AdminRoomResponse> AdminUpdateAsync(Guid id, UpdateRoomRequest request);
+    Task<AdminRoomResponse> AdminDeleteAsync(Guid id);
+    Task<PaginatedResult<RoomResponse>> PaginatedListAsync(
+        int pageNumber,
+        int pageSize);
 }

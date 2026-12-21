@@ -1,9 +1,11 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using HMS.Models.Requests.Auth;
 using HMS.Services.Auth;
 
 namespace HMS.API.Controllers
 {
+    [AllowAnonymous]
     public class AuthController : MyCustomControllerBase
     {
         private const string RefreshTokenCookieName = "refreshToken";

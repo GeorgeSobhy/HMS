@@ -17,7 +17,7 @@ public class RoomsController : MyCustomControllerBase
     [HttpGet("Lookups")]
     public async Task<IActionResult> GetAll()
     {
-        return Ok(await _roomService.GetAll());
+        return Ok(await _roomService.AdminGetAll());
     }
     [HttpGet("/{Id}/booking")]
     public async Task<IActionResult> GetBookingOnADay(Guid Id,[FromQuery]DateOnly BeginningDate)
@@ -30,20 +30,20 @@ public class RoomsController : MyCustomControllerBase
     {
         if (pageNumber < 1 || pageSize < 1) return BadRequest("Page number and page size must be positive integers.");
         if (pageSize > 20) return BadRequest("Page size cannot exceed 20.");
-        return Ok(await _roomService.PaginatedListAsync(pageNumber, pageSize));
+        return Ok(await _roomService.AdminPaginatedListAsync(pageNumber, pageSize));
     }
 
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateRoomRequest request)
     {
-        var response = await _roomService.CreateAsync(request);
+        var response = await _roomService.AdminCreateAsync(request);
         return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
     }
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(Guid id)
     {
-        var response = await _roomService.GetByIdAsync(id);
+        var response = await _roomService.AdminGetByIdAsync(id);
         return response == null ? NotFound() : Ok(response);
     }
 

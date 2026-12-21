@@ -32,6 +32,8 @@ using HMS.Services.Services;
 using HMS.Services.Validators;
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddHttpContextAccessor();
+
 
 
 // =======================
@@ -149,6 +151,7 @@ builder.Services.AddScoped<PermissionGenerator>();
 
 
 builder.Services.AddScoped<IRoomService, RoomService>();
+builder.Services.AddScoped<IBookingService, BookingService>();
 
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IAuthService, AuthService>();

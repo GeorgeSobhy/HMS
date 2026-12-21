@@ -32,6 +32,7 @@ using HMS.Services.Seeding;
 using HMS.Services.Services;
 using HMS.Services.Validators;
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddHttpContextAccessor();
 
 
 
@@ -148,6 +149,7 @@ builder.Services.AddScoped<PermissionGenerator>();
 
 
 builder.Services.AddScoped<IRoomService, RoomService>();
+builder.Services.AddScoped<IBookingService, BookingService>();
 
 builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -243,9 +245,7 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins(
                 "http://localhost:4200",
-                "https://HMS-admin-dev.georgeaziz001.workers.dev",
-                "https://localhost:4200",
-                "https://HMS14.com"
+                "https://localhost:4200"
             )
             .AllowAnyHeader()
             .AllowAnyMethod()
@@ -287,19 +287,21 @@ app.UseRequestLocalization(localizationOptions);
 // =======================
 
 
-//if (app.Environment.IsDevelopment())
-//{
-//    using (var scope = app.Services.CreateScope())
-//    {
-//        var roleSeeder = scope.ServiceProvider.GetRequiredService<SeedingDefaultRoles>();
-//        var userSeeder = scope.ServiceProvider.GetRequiredService<SeedingDefaultUsers>();
+using (var scope = app.Services.CreateScope())
+{
+    var roleSeeder = scope.ServiceProvider.GetRequiredService<SeedingDefaultRoles>();
+    var userSeeder = scope.ServiceProvider.GetRequiredService<SeedingDefaultUsers>();
 
-//        await roleSeeder.SeedAsync();
-//        await userSeeder.SeedBasicUserAsync();
-//        await userSeeder.SeedSuperAdminUserAsync();
-//        await userSeeder.SeedClaimsForAdminRole();
-//    }
-//}
+    await roleSeeder.SeedAsync();
+    await userSeeder.SeedEmployeeAsync();
+
+    if (app.Environment.IsDevelopment())
+    {
+        await userSeeder.SeedBasicUserAsync();
+        await userSeeder.SeedSuperAdminUserAsync();
+        await userSeeder.SeedClaimsForAdminRole();
+    }
+}
 
 // =======================
 // PIPELINE
@@ -309,7 +311,7 @@ app.UseHttpsRedirection();
 app.UseRouting();
 app.UseCors("AllowFrontend");
 
-//app.UseMiddleware<GlobalExceptionMiddleware>();
+app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
