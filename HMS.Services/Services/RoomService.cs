@@ -156,8 +156,17 @@ public class RoomService : IRoomService
         int pageNumber,
         int pageSize)
     {
+        var now = DateTime.Now;
+        var occupiedRoomIds = _unitOfWork.BookingRepository
+            .Queryable(booking =>
+                booking.StartDateTime <= now &&
+                booking.EndDateTime > now &&
+                booking.Status != Settings.Enums.BookingStatus.Cancelled &&
+                !booking.IsDeleted)
+            .Select(booking => booking.RoomId);
+
         var query = _unitOfWork.RoomRepository
-            .Queryable()
+            .Queryable(room => !room.IsDeleted)
             .AsNoTracking()
             .OrderBy(x => x.Name);
 
@@ -173,11 +182,7 @@ public class RoomService : IRoomService
                 Name = x.Name,
                 Capacity = x.Capacity,
                 Floor = x.Floor,
-                IsAvailableNow = !x.Bookings.Any(b =>
-                    b.StartDateTime <= DateTime.Now &&
-                    b.EndDateTime > DateTime.Now &&
-                    b.Status != Settings.Enums.BookingStatus.Cancelled &&
-                    !b.IsDeleted)
+                IsAvailableNow = !occupiedRoomIds.Contains(x.Id)
             })
             .ToListAsync();
         return new PaginatedResult<RoomResponse>
