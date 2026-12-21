@@ -21,7 +21,7 @@ namespace HMS.Services.Jwt
         }
 
         /// <summary>Generates a signed JWT access token.</summary>
-        public (string Token, DateTime ExpiresOn) GenerateToken(string userId, string phoneNumber, IEnumerable<string> roles)
+        public (string Token, DateTime ExpiresOn) GenerateToken(string userId, string username, string phoneNumber, IEnumerable<string> roles)
         {
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwt.Key));
             var expiresOn = DateTime.UtcNow.AddMinutes(_jwt.ExpiryMinutes);
@@ -29,6 +29,7 @@ namespace HMS.Services.Jwt
             var claims = new List<Claim>
             {
                 new Claim("sub", userId),
+                new Claim("username", username),
                 new Claim("phone", phoneNumber)
             };
 

@@ -109,7 +109,7 @@ namespace HMS.Services.Auth
             await _userManager.UpdateAsync(user);
 
             var roles = await _userManager.GetRolesAsync(user);
-            var accessToken = _jwtService.GenerateToken(user.Id, user.PhoneNumber!, roles);
+            var accessToken = _jwtService.GenerateToken(user.Id, user.UserName!, user.PhoneNumber!, roles);
 
             return new AuthResponse
             {
@@ -146,7 +146,7 @@ namespace HMS.Services.Auth
         private async Task<AuthResponse> BuildAuthResponseAsync(ApplicationUser user)
         {
             var roles = await _userManager.GetRolesAsync(user);
-            var accessToken = _jwtService.GenerateToken(user.Id, user.PhoneNumber!, roles);
+            var accessToken = _jwtService.GenerateToken(user.Id, user.UserName!, user.PhoneNumber!, roles);
 
             // Reuse an already active refresh token or create a new one
             var activeRefreshToken = user.RefreshTokens.FirstOrDefault(t => t.IsActive);

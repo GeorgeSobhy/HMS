@@ -86,7 +86,7 @@ public class BookingService : IBookingService
             throw new BadHttpRequestException($"Booking with id {id} not found.");
 
         var response = _mapper.Map<AdminBookingResponse>(entity);
-        response.BookingAgentUsername = await GetBookingAgentUsernameAsync(entity!.Id);
+        response.BookingAgentUsername = GetBookingAgentUsername() ?? await GetBookingAgentUsernameAsync(entity!.Id);
         return response;
     }
 
@@ -129,7 +129,7 @@ public class BookingService : IBookingService
         }, IsolationLevel.Serializable);
 
         var response = _mapper.Map<AdminBookingResponse>(entity);
-        response.BookingAgentUsername = await GetBookingAgentUsernameAsync(entity!.Id);
+        response.BookingAgentUsername = GetBookingAgentUsername() ?? await GetBookingAgentUsernameAsync(entity!.Id);
         return response;
     }
 
@@ -205,6 +205,11 @@ public class BookingService : IBookingService
             .Queryable(booking => booking.Id == bookingId)
             .Select(booking => booking.BookingAgent.UserName)
             .SingleOrDefaultAsync();
+    }
+
+    private string? GetBookingAgentUsername()
+    {
+        return _httpContextAccessor.HttpContext?.User.FindFirstValue("username");
     }
 
     private Task<bool> HasOverlappingBookingAsync(
