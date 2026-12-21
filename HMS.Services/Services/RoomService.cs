@@ -173,7 +173,11 @@ public class RoomService : IRoomService
                 Name = x.Name,
                 Capacity = x.Capacity,
                 Floor = x.Floor,
-                IsAvailableNow = !x.Bookings.Any(b => b.StartDateTime <= DateTime.UtcNow && b.EndDateTime >= DateTime.UtcNow)
+                IsAvailableNow = !x.Bookings.Any(b =>
+                    b.StartDateTime <= DateTime.Now &&
+                    b.EndDateTime > DateTime.Now &&
+                    b.Status != Settings.Enums.BookingStatus.Cancelled &&
+                    !b.IsDeleted)
             })
             .ToListAsync();
         return new PaginatedResult<RoomResponse>
