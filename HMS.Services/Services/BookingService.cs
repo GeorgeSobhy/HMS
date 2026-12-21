@@ -1,4 +1,5 @@
 using AutoMapper;
+using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Repository.Pattern.UnitOfWork;
@@ -18,15 +19,21 @@ public class BookingService : IBookingService
     private readonly IMapper _mapper;
     private readonly IUnitOfWork _unitOfWork;
     private readonly IHttpContextAccessor _httpContextAccessor;
+    private readonly IValidator<CreateBookingRequest> _createBookingValidator;
+    private readonly IValidator<UpdateBookingRequest> _updateBookingValidator;
 
     public BookingService(
         IMapper mapper,
         IUnitOfWork unitOfWork,
-        IHttpContextAccessor httpContextAccessor)
+        IHttpContextAccessor httpContextAccessor,
+        IValidator<CreateBookingRequest> createBookingValidator,
+        IValidator<UpdateBookingRequest> updateBookingValidator)
     {
         _mapper = mapper;
         _unitOfWork = unitOfWork;
         _httpContextAccessor = httpContextAccessor;
+        _createBookingValidator = createBookingValidator;
+        _updateBookingValidator = updateBookingValidator;
     }
 
     public async Task<PaginatedResult<AdminBookingResponse?>> PaginatedListAsync(
@@ -88,6 +95,8 @@ public class BookingService : IBookingService
         if (request is null)
             throw new ArgumentNullException(nameof(request));
 
+        await _createBookingValidator.ValidateAndThrowAsync(request);
+
         AppBooking? entity = null;
         var bookingAgentId = _httpContextAccessor.HttpContext?.User.FindFirstValue("sub");
         if (string.IsNullOrWhiteSpace(bookingAgentId))
@@ -130,6 +139,8 @@ public class BookingService : IBookingService
     {
         if (request is null)
             throw new ArgumentNullException(nameof(request));
+
+        await _updateBookingValidator.ValidateAndThrowAsync(request);
 
         AppBooking? entity = null;
         await _unitOfWork.ExecuteInTransactionAsync(async () =>

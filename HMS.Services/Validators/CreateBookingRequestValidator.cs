@@ -25,9 +25,13 @@ public sealed class CreateBookingRequestValidator : AbstractValidator<CreateBook
             .Must(startDateTime => startDateTime >= DateTime.Now)
             .WithMessage("A booking cannot be made in the past.");
 
+        RuleFor(request => request.StartDateTime)
+            .Must(startDateTime => startDateTime.Date == DateTime.Today)
+            .WithMessage("This feature is not supported right now, please contact it admin to activate");
+
         RuleFor(request => request.EndDateTime)
             .Must((request, endDateTime) => request.StartDateTime.Date == endDateTime.Date)
-            .WithMessage("A booking must start and end on the same day.");
+            .WithMessage("This feature is not supported right now, please contact it admin to activate");
 
         RuleFor(request => request.StartDateTime)
             .Must(startDateTime => startDateTime.TimeOfDay >= TimeSpan.FromHours(8))
