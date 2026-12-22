@@ -16,7 +16,7 @@ Frontend URL: `https://hms-front.georgeaziz001.workers.dev`<br>
 
 
 ## Installing Using sqlLite:<br>
-Fork URL: `https;//`<br>
+Branch URL: `[github branch](https://github.com/GeorgeSobhy/HMS/tree/SQL-Lite-Version)`<br>
 
 ## Few concerns:
 1- If there are multiple employees, we need to add signalR<br>
