@@ -2,8 +2,6 @@ using Asp.Versioning;
 using AutoMapper.Internal;
 using Azure.Storage.Blobs;
 using FluentValidation;
-using Hangfire;
-using Hangfire.SqlServer;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -41,22 +39,7 @@ builder.Services.AddHttpContextAccessor();
 // =======================
 
 builder.Services.AddDbContext<HMSDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("Default"),
-        sqlOptions =>
-        {
-            sqlOptions.UseNetTopologySuite();
-
-            sqlOptions.MigrationsAssembly("HMS.Data");
-
-            sqlOptions.CommandTimeout(180);
-
-            sqlOptions.EnableRetryOnFailure(
-                maxRetryCount: 5,
-                maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorNumbersToAdd: null);
-        }
-    ));
+    options.UseSqlite(builder.Configuration.GetConnectionString("Default")));
 
 // =======================
 // IDENTITY
@@ -197,31 +180,6 @@ builder.Services.AddFluentValidationAutoValidation();
 
 
 // =======================
-// HANGFIRE
-// =======================
-builder.Services.AddHangfire(config =>
-{
-    config.SetDataCompatibilityLevel(CompatibilityLevel.Version_170)
-          .UseSimpleAssemblyNameTypeSerializer()
-          .UseRecommendedSerializerSettings()
-          .UseSqlServerStorage(
-    builder.Configuration.GetConnectionString("Default"),
-    new SqlServerStorageOptions
-    {
-        CommandBatchMaxTimeout = TimeSpan.FromMinutes(5),
-
-        SlidingInvisibilityTimeout = TimeSpan.FromMinutes(10),
-
-        QueuePollInterval = TimeSpan.FromSeconds(30),
-
-        UseRecommendedIsolationLevel = true,
-
-        DisableGlobalLocks = false,
-
-        PrepareSchemaIfNecessary = true
-    });
-});
-// =======================
 // CORS
 // =======================
 builder.Services.AddCors(options =>
@@ -275,6 +233,9 @@ app.UseRequestLocalization(localizationOptions);
 
 using (var scope = app.Services.CreateScope())
 {
+    var dbContext = scope.ServiceProvider.GetRequiredService<HMSDbContext>();
+    await dbContext.Database.EnsureCreatedAsync();
+
     var roleSeeder = scope.ServiceProvider.GetRequiredService<SeedingDefaultRoles>();
     var userSeeder = scope.ServiceProvider.GetRequiredService<SeedingDefaultUsers>();
     var roomSeeder = scope.ServiceProvider.GetRequiredService<RoomSeeder>();
@@ -306,16 +267,6 @@ app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.UseAuthentication();
 app.UseAuthorization();
-
-
-
-// =======================
-// HANGFIRE DASHBOARD
-// =======================
-app.UseHangfireDashboard("/hangfire", new DashboardOptions
-{
-    Authorization = new[] { new HangfireAuthorizationFilter() }
-});
 
 
 
